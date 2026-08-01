@@ -1,0 +1,10 @@
+# Normalise line endings on the way in; check out native.
+* text=auto
+
+# Scripts that a shell or cmd.exe has to read need the endings they expect.
+*.sh   text eol=lf
+*.cmd  text eol=crlf
+
+# Never let the audio through the text filters.
+*.flac binary
+*.wav  binary

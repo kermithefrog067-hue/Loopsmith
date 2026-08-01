@@ -8,3 +8,16 @@ desktop.ini
 # Node (if tooling is added later)
 node_modules/
 npm-debug.log*
+
+# Songs exported from the studio land wherever you happen to be working,
+# which is usually right here. They are your work, not the project's.
+/*.json
+!/package.json
+!/package-lock.json
+
+# Bounced audio, same reason
+/*.wav
+
+
+# Exports
+exports/

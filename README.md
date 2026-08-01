@@ -4,8 +4,8 @@ A pattern-based DAW that runs entirely in the browser. Five genre drum kits buil
 real recordings, physically modelled guitar, bass and keys, an insert rack and two send
 buses per mix, and a desk of floating windows you arrange yourself.
 
-Run **`start.cmd`** (it serves the folder on `localhost:8123` and opens the studio), then
-click **Open Studio**.
+Run **`start.cmd`** on Windows, or **`./start.sh`** on macOS and Linux — either serves the
+folder on `localhost:8123` and opens the studio. Then click **Open Studio**.
 
 You can still open `index.html` directly and everything works — except the recorded kit,
 because a browser refuses to read files off disk from a `file://` page. Those pads fall
@@ -216,9 +216,31 @@ js/main.js         boot and keyboard routing
 
 ```
 samples/rock/      the recorded kit (CC BY 4.0 — see its CREDITS.txt)
-start.cmd          serves the folder so the recorded kits can load
+start.cmd          serves the folder so the recorded kits can load (Windows)
+start.sh           the same, for macOS and Linux
 ```
 
 No dependencies and no bundler — the scripts are plain globals. The only reason the page
 wants a server at all is that browsers will not read the sample files from a `file://`
 page.
+
+There is no test suite. If you change anything that touches the song model, the check
+that matters is a round trip: make a song that uses the thing you changed, **Export**,
+reload the page, **Import**, and confirm it comes back identical — tempo, snap, swing,
+master, per-channel sends and inserts, and every note. Most of what can quietly break in
+a project like this breaks there.
+
+## Licence
+
+The software — `index.html`, `css/`, `js/` and the launch scripts — is
+[MIT licensed](LICENSE).
+
+The recordings in `samples/` are **not** ours to relicense. They are MuldjordKit by Lars
+Muldjord, in the FreePats stereo assembly, under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and they stay under it here.
+That permits use, redistribution and modification, commercially included, as long as the
+attribution travels with them.
+
+**If you release music made with the recorded kit, the licence requires the line
+`Drum samples provided by DrumGizmo.org` in your credits.** Provenance and the list of
+changes made: [`samples/rock/CREDITS.txt`](samples/rock/CREDITS.txt).

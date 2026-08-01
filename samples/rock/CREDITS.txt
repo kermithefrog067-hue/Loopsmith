@@ -28,6 +28,23 @@ Creative Commons Attribution 4.0 International (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/
 
 
+Changes made
+------------
+CC BY 4.0 asks that modifications be stated, so: these files are not the
+FreePats release as published. What was done to it —
+
+  * A subset was taken. Only the pads listed below ship here, and for
+    each one only three or four of the recorded velocity layers, with
+    two alternate takes per layer.
+  * Files were renamed to the <pad>/v<layer>-rr<take>.flac scheme the
+    studio loads by.
+
+Selection and naming aside, these are the FreePats stereo recordings.
+Any processing that gives a kit its character — the EQ, compression and
+room that separate Rock from Metal from Jazz — is applied live by the
+studio at playback, not baked into these files.
+
+
 What is here
 ------------
 A subset of the full kit: for each pad, three or four of the recorded
