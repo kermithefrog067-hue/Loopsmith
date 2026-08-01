@@ -36,6 +36,13 @@
   let uid = 1;
   function nextId() { return 't' + (uid++); }
 
+  /* Starting settings for the two shared send buses. Handed out as a
+     fresh copy every time so nothing can edit the defaults themselves. */
+  function defaultSend() {
+    return { rev: { size: 2.6, decay: 2.4, cut: 240, level: 0.9 },
+             del: { mul: 1, fb: 0.34, tone: 2600, level: 0.85 } };
+  }
+
   /* A fresh insert rack. Kept as plain data so it saves, loads and
      bounces with the song like everything else. */
   GB.newFx = function () {
@@ -127,10 +134,10 @@
       metronome: false,
       countIn: 4,
       master: 0.85,
+      swing: 0,
       loop: { on: true, start: 0, end: 8 },
       // the two shared send effects every channel lands in
-      send: { rev: { size: 2.6, decay: 2.4, cut: 240, level: 0.9 },
-              del: { mul: 1, fb: 0.34, tone: 2600, level: 0.85 } },
+      send: defaultSend(),
       tracks: [
         makeTrack('drums'),
         makeTrack('bass'),
@@ -291,11 +298,11 @@
       v: 2,
       name: P.name, bpm: P.bpm, bars: P.bars, beatsPerBar: P.beatsPerBar,
       key: P.key, quantize: P.quantize, metronome: P.metronome, countIn: P.countIn,
-      master: P.master, loop: P.loop, send: P.send,
+      master: P.master, swing: P.swing || 0, loop: P.loop, send: P.send,
       tracks: P.tracks.map(t => ({
         id: t.id, type: t.type, name: t.name, preset: t.preset, color: t.color,
         vol: t.vol, pan: t.pan, mute: t.mute, solo: t.solo, rev: t.rev, del: t.del,
-        armed: t.armed, root: t.root, stepPad: t.stepPad, fx: t.fx,
+        armed: t.armed, root: t.root, stepPad: t.stepPad, showAllPads: !!t.showAllPads, fx: t.fx,
         notes: t.notes.map(n => ({ b: +n.b.toFixed(5), n: n.n, p: n.p, v: +(n.v || 1).toFixed(3), d: +(n.d || 0.25).toFixed(4) }))
       }))
     });
@@ -310,12 +317,21 @@
     P.bars = U.clamp(+o.bars || 16, 1, 256);
     P.beatsPerBar = +o.beatsPerBar || 4;
     P.key = o.key || 'G';
-    P.quantize = +o.quantize || 0;
+    /* `== null` rather than `||` throughout: snap of "none", a swing of 0
+       and a loop starting at bar 1 are all legitimate saved values, and a
+       falsy test would quietly swap them for the defaults. */
+    P.quantize = o.quantize == null ? 0.25 : +o.quantize;
     P.metronome = !!o.metronome;
     P.countIn = o.countIn == null ? 4 : +o.countIn;
     P.master = o.master == null ? 0.85 : +o.master;
-    P.loop = { on: !!(o.loop && o.loop.on), start: (o.loop && +o.loop.start) || 0, end: (o.loop && +o.loop.end) || 8 };
-    const dS = defaultProject().send;
+    P.swing = o.swing == null ? 0 : +o.swing;
+    const L = o.loop || {};
+    P.loop = {
+      on: !!L.on,
+      start: L.start == null ? 0 : +L.start,
+      end: L.end == null ? 8 : +L.end
+    };
+    const dS = defaultSend();
     P.send = {
       rev: Object.assign(dS.rev, (o.send && o.send.rev) || {}),
       del: Object.assign(dS.del, (o.send && o.send.del) || {})
@@ -337,6 +353,7 @@
       base.fx = t.fx; GB.fixFx(base);       // older songs simply have none
       if (t.root != null) base.root = +t.root;
       if (t.stepPad !== undefined) base.stepPad = t.stepPad;
+      base.showAllPads = !!t.showAllPads;
       base.notes = (t.notes || []).map(n => ({
         b: +n.b, n: n.n == null ? null : +n.n, p: n.p || null,
         v: n.v == null ? 1 : +n.v, d: n.d == null ? 0.25 : +n.d
@@ -355,9 +372,31 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(GB.saveLocal, 900);
   };
+
+  /* Returns whether the song actually reached storage. A full quota or a
+     locked-down private window both fail here, and a save that quietly
+     did nothing while the UI said "Saved" is how work goes missing. */
   GB.saveLocal = function () {
-    try { localStorage.setItem(STORE_KEY, serialize()); } catch (e) { }
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    try {
+      localStorage.setItem(STORE_KEY, serialize());
+      GB.saveError = null;
+      return true;
+    } catch (e) {
+      GB.saveError = (e && e.name === 'QuotaExceededError')
+        ? 'this browser is out of storage space'
+        : 'this browser is blocking storage';
+      return false;
+    }
   };
+
+  /* A pending autosave is up to 900ms away; don't let closing the tab
+     beat it. */
+  window.addEventListener('beforeunload', function () {
+    if (saveTimer) GB.saveLocal();
+  });
+
   GB.hasLocal = function () {
     return !!readStored();
   };

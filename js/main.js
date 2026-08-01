@@ -13,15 +13,21 @@
 
   function boot(restore) {
     GB.audio.init();
-    if (restore) {
-      try { GB.loadLocal(); } catch (e) { GB.initRuntime(); }
-    } else {
+    /* loadLocal reports failure by returning false — it never throws — and
+       a half-loaded song with no runtime is silent, so fall all the way
+       back to a fresh one rather than letting the app open mute. */
+    let restored = false;
+    if (restore) restored = GB.loadLocal();
+    if (restore && !restored) {
+      GB.loadFrom(GB.defaultProject());   // wipes any half-applied song, rebuilds the runtime
+    } else if (!restored) {
       GB.initRuntime();
     }
     $('splash').classList.add('hidden');
     GB.ui.init();
     bindKeys();
-    GB.toast(restore
+    if (restore && !restored) GB.toast('That saved song could not be read — started a new one');
+    else GB.toast(restored
       ? 'Restored your last session'
       : 'Space plays the demo beat · arm a channel (●) and Shift+Space to record');
   }
@@ -59,7 +65,12 @@
         GB.ui.syncTransport(); GB.dirty();
         return;
       }
-      if (e.ctrlKey && k === 's') { e.preventDefault(); GB.saveLocal(); GB.toast('Saved'); return; }
+      if (e.ctrlKey && k === 's') {
+        e.preventDefault();
+        if (GB.saveLocal()) GB.toast('Saved');
+        else GB.toast('Save failed — ' + GB.saveError + '. Export a .json instead.');
+        return;
+      }
       if (e.key === 'Tab') {
         e.preventDefault();
         const P = GB.project;

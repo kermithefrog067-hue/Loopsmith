@@ -648,13 +648,14 @@
     $('sel-countin').value = String(P.countIn);
     $('sel-countin').addEventListener('change', e => { P.countIn = parseFloat(e.target.value); GB.dirty(); });
 
-    // swing + master knobs
-    $('k-swing').appendChild(GB.Knob({
+    // swing + master knobs — kept on `ui` so a loaded song can move them
+    ui.kSwing = GB.Knob({
       min: 0, max: 0.6, value: P.swing || 0, def: 0, label: 'SWING',
       format: v => Math.round(v * 100) + '%',
       onChange: v => { P.swing = v; GB.dirty(); }
-    }).el);
-    $('k-master').appendChild(GB.Knob({
+    });
+    $('k-swing').appendChild(ui.kSwing.el);
+    ui.kMaster = GB.Knob({
       min: 0, max: 1.3, value: P.master, def: 0.85, label: 'MASTER',
       onChange: v => {
         P.master = v;
@@ -662,7 +663,8 @@
         GB.dirty();
         GB.mixerPanel.refresh();
       }
-    }).el);
+    });
+    $('k-master').appendChild(ui.kMaster.el);
 
     $('sel-preset').addEventListener('change', e => {
       const t = GB.selectedTrack();
@@ -688,7 +690,10 @@
 
 
 
-    $('btn-save').addEventListener('click', () => { GB.saveLocal(); GB.toast('Saved to this browser'); });
+    $('btn-save').addEventListener('click', () => {
+      if (GB.saveLocal()) GB.toast('Saved to this browser');
+      else GB.toast('Save failed — ' + GB.saveError + '. Export a .json instead.');
+    });
     $('btn-export-json').addEventListener('click', () => {
       GB.download(new Blob([GB.serialize()], { type: 'application/json' }),
         (P.name || 'song').replace(/\s+/g, '-').toLowerCase() + '.json');
@@ -760,6 +765,8 @@
     $('inp-bars').value = GB.project.bars;
     $('sel-quant').value = String(GB.project.quantize);
     $('sel-countin').value = String(GB.project.countIn);
+    if (ui.kSwing) ui.kSwing.set(GB.project.swing || 0);
+    if (ui.kMaster) ui.kMaster.set(GB.project.master);
     ui.renderRack();
     ui.mountSurface();
     GB.mixerPanel.refresh();
