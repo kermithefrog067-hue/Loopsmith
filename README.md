@@ -5,7 +5,13 @@ real recordings, physically modelled guitar, bass and keys, an insert rack and t
 buses per mix, and a desk of floating windows you arrange yourself.
 
 Run **`start.cmd`** on Windows, or **`./start.sh`** on macOS and Linux — either serves the
-folder on `localhost:8123` and opens the studio. Then click **Open Studio**.
+folder on port `8123` and opens the studio. Then click **Open Studio**.
+
+The server listens on every interface and prints two addresses: one for this machine and
+one for anything else on the same network, so you can open the studio on a tablet or a
+second computer. Windows usually asks to let Python through the firewall the first time
+— allow it on private networks. See [Phones and tablets](#phones-and-tablets) first,
+though: the interface wants a mouse.
 
 You can still open `index.html` directly and everything works — except the recorded kit,
 because a browser refuses to read files off disk from a `file://` page. Those pads fall
@@ -55,6 +61,21 @@ fret, or drag across the fretboard to rake the strings.
 
 **Keys** — `A S D F G H J K L ;` are the white keys, `W E T Y U O P` the black ones,
 `Z` / `X` shift octave.
+
+## Phones and tablets
+
+The studio is reachable from any device on your network, but it is built for a mouse and
+it has not been ported to touch. Every control listens for mouse events, and while a
+mobile browser fakes those for a simple tap, it does not fake them for a drag — it scrolls
+the page instead.
+
+So on a touchscreen: **tapping works** — pads, keys, chords, step buttons, the taskbar,
+transport. **Dragging does not** — the knobs and faders, moving or resizing windows, the
+tempo LCD, painting across the step grid, and moving or resizing notes in the piano roll.
+
+That makes a phone usable for playing and for tapping in a pattern, and frustrating for
+mixing or arranging. Making it genuinely touch-native means moving the interface from
+mouse events to pointer events, which is a real port and has not been done.
 
 ## Making a song
 
