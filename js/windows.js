@@ -16,7 +16,23 @@
 
   const U = GB.util;
   const W = GB.win = { list: [], byId: {}, top: 20, focused: null };
-  const STORE = 'garagebands.layout.v2';   // v1 held viewport-offset coords
+  const STORE = 'loopsmith.layout.v2';          // v1 held viewport-offset coords
+  const LEGACY = 'garagebands.layout.v2';       // pre-rebrand; read once, then retired
+
+  /* Same story as the song itself: a desk laid out under the old name is
+     adopted the first time we look for it, so the rebrand doesn't reset
+     anyone's windows. */
+  function readLayout() {
+    try {
+      const cur = localStorage.getItem(STORE);
+      if (cur) return cur;
+      const old = localStorage.getItem(LEGACY);
+      if (!old) return null;
+      localStorage.setItem(STORE, old);
+      localStorage.removeItem(LEGACY);
+      return old;
+    } catch (e) { return null; }
+  }
   const $ = id => document.getElementById(id);
 
   /* Where each window sits the first time you ever open the studio.
@@ -279,7 +295,7 @@
   };
 
   W.reset = function () {
-    try { localStorage.removeItem(STORE); } catch (e) { }
+    try { localStorage.removeItem(STORE); localStorage.removeItem(LEGACY); } catch (e) { }
     W.list.forEach(w => {
       const d = DEFAULTS[w.id] || { x: 0.2, y: 0.2, w: 0.5, h: 0.5, open: false };
       w.max = false; w.rolled = false;
@@ -296,7 +312,7 @@
 
   W.restore = function () {
     let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { }
+    try { saved = JSON.parse(readLayout() || 'null'); } catch (e) { }
     W.list.forEach(w => {
       const s = saved && saved.o && saved.o[w.id];
       const d = DEFAULTS[w.id] || { x: 0.2, y: 0.2, w: 0.5, h: 0.5, open: false };

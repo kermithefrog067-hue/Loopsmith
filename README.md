@@ -1,4 +1,4 @@
-# Garagebands Studio
+# Loopsmith
 
 A pattern-based DAW that runs entirely in the browser. Five genre drum kits built from
 real recordings, physically modelled guitar, bass and keys, an insert rack and two send

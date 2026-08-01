@@ -6,7 +6,24 @@
   'use strict';
 
   const U = GB.util;
-  const STORE_KEY = 'garagebands.project.v1';
+  const STORE_KEY = 'loopsmith.project.v1';
+  const LEGACY_KEY = 'garagebands.project.v1';   // pre-rebrand; read once, then retired
+
+  /* The saved song, wherever it still lives. Songs written before the
+     rebrand sit under the old key: adopt one the first time we find it
+     so nobody loses work to a rename, and drop the old copy once it has
+     been carried across. */
+  function readStored() {
+    try {
+      const cur = localStorage.getItem(STORE_KEY);
+      if (cur) return cur;
+      const old = localStorage.getItem(LEGACY_KEY);
+      if (!old) return null;
+      localStorage.setItem(STORE_KEY, old);
+      localStorage.removeItem(LEGACY_KEY);
+      return old;
+    } catch (e) { return null; }
+  }
 
   const TYPE_INFO = {
     drums: { color: '#ff9a34', name: 'Drums', preset: 'rock', root: 60 },
@@ -287,7 +304,7 @@
 
   GB.loadFrom = function (json) {
     const o = typeof json === 'string' ? JSON.parse(json) : json;
-    if (!o || !Array.isArray(o.tracks)) throw new Error('Not a Garagebands project');
+    if (!o || !Array.isArray(o.tracks)) throw new Error('Not a Loopsmith project');
     P.name = o.name || 'Untitled Song';
     P.bpm = U.clamp(+o.bpm || 100, 40, 240);
     P.bars = U.clamp(+o.bars || 16, 1, 256);
@@ -342,11 +359,11 @@
     try { localStorage.setItem(STORE_KEY, serialize()); } catch (e) { }
   };
   GB.hasLocal = function () {
-    try { return !!localStorage.getItem(STORE_KEY); } catch (e) { return false; }
+    return !!readStored();
   };
   GB.loadLocal = function () {
     try {
-      const s = localStorage.getItem(STORE_KEY);
+      const s = readStored();
       if (!s) return false;
       GB.loadFrom(s);
       return true;
