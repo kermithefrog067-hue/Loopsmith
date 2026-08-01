@@ -1,0 +1,10 @@
+# OS / editor cruft
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Node (if tooling is added later)
+node_modules/
+npm-debug.log*

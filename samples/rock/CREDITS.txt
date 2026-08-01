@@ -1,0 +1,46 @@
+MuldjordKit — the recordings behind the "Rock Kit ◉ real" preset
+================================================================
+
+REQUIRED ATTRIBUTION
+--------------------
+If you release music made with this kit, the licence requires this
+line in your album credits or liner notes:
+
+    Drum samples provided by DrumGizmo.org
+
+
+Source
+------
+MuldjordKit 3.0, recorded by Lars Muldjord (www.muldjord.com) during a
+2009 session for the band Sepulchrum. Close mics on every drum plus
+overheads and room mics — a rock/metal kit.
+
+This is the FreePats stereo version, assembled by roberto@zenvoid.org,
+which mixes the original 16 DrumGizmo channels down to stereo.
+
+  http://freepats.zenvoid.org/Percussion/acoustic-drum-kit.html
+  https://github.com/freepats/muldjordkit
+  www.drumgizmo.org
+
+Licence
+-------
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+
+What is here
+------------
+A subset of the full kit: for each pad, three or four of the recorded
+velocity layers, each with two alternate takes.
+
+  <pad>/v<layer>-rr<take>.flac      layer 0 = softest
+
+  kick, kick2   left and right kick drums
+  snare         snare, close mics
+  rim           the kit's second snare
+  hhc, hho      hi-hat closed and open
+  tomhi/mid/lo  rack toms 1 and 2, and the floor tom
+  crash, ride   crash left, ride right
+
+The pads with no folder here — side stick, cowbell, clap, shaker,
+tambourine — were not part of the session, and stay synthesised.

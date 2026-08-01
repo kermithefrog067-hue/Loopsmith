@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garagebands Studio</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-card">
+    <div class="splash-logo">▦</div>
+    <h1>GARAGEBANDS<span>STUDIO</span></h1>
+    <p>A pattern-based studio in your browser. A real recorded drum kit, plus
+       physically modelled guitar, bass and piano you can actually play — with a
+       channel rack, piano roll and mixer.</p>
+    <button id="splash-start">OPEN STUDIO</button>
+    <small>Headphones recommended · audio starts on click</small>
+  </div>
+</div>
+
+<!-- ══════════════ TOOLBAR ══════════════ -->
+<header class="toolbar">
+  <div class="tb-group brand">
+    <span class="brand-mark">▦</span>
+    <span class="brand-txt">GARAGEBANDS</span>
+  </div>
+
+  <div class="tb-group transport">
+    <button class="tb" id="btn-rewind" title="Return to start (Enter)">
+      <svg viewBox="0 0 24 24"><path d="M7 6h2.2v12H7zM19 6l-9 6 9 6z"/></svg>
+    </button>
+    <button class="tb play" id="btn-play" title="Play / Stop (Space)">
+      <svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg>
+    </button>
+    <button class="tb rec" id="btn-record" title="Record (Shift+Space)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>
+    </button>
+    <button class="tb" id="btn-loop" title="Cycle (Shift+L)">
+      <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+    </button>
+    <button class="tb" id="btn-metro" title="Metronome (Shift+K)">
+      <svg viewBox="0 0 24 24"><path d="M12 2l5 20H7L12 2zm0 6l-2 9h4l-2-9z"/></svg>
+    </button>
+  </div>
+
+  <div class="tb-group panel-lcd">
+    <div class="lcd-main">
+      <div class="lcd-row">
+        <span class="lcd-num" id="lcd-bar">001</span>
+        <span class="lcd-sep">:</span>
+        <span class="lcd-num sm" id="lcd-beat">1</span>
+        <span class="lcd-sep">:</span>
+        <span class="lcd-num sm" id="lcd-tick">00</span>
+      </div>
+      <div class="lcd-lbl">BAR : BEAT : TICK</div>
+    </div>
+    <div class="lcd-main tempo" id="tempo-drag" title="Drag up/down to change tempo">
+      <div class="lcd-row"><span class="lcd-num" id="lcd-bpm">100</span></div>
+      <div class="lcd-lbl">TEMPO</div>
+    </div>
+  </div>
+
+  <div class="tb-group knobs">
+    <div id="k-swing"></div>
+    <label class="fld">SNAP
+      <select id="sel-quant">
+        <option value="0">none</option>
+        <option value="1">1/4</option>
+        <option value="0.5">1/8</option>
+        <option value="0.3333333333">1/8T</option>
+        <option value="0.25" selected>1/16</option>
+        <option value="0.1666666667">1/16T</option>
+        <option value="0.125">1/32</option>
+      </select>
+    </label>
+    <label class="fld">COUNT
+      <select id="sel-countin">
+        <option value="0">off</option>
+        <option value="4" selected>1 bar</option>
+        <option value="8">2 bars</option>
+      </select>
+    </label>
+    <label class="fld">BARS
+      <input type="number" id="inp-bars" min="1" max="128" value="16">
+    </label>
+  </div>
+
+  <div class="tb-group master">
+    <div class="vu"><i id="meter-l"></i><i id="meter-r"></i></div>
+    <div id="k-master"></div>
+  </div>
+
+  <div class="tb-group files">
+    <button class="fb" id="btn-save" title="Save to this browser">SAVE</button>
+    <button class="fb" id="btn-export-json" title="Download project file">EXPORT</button>
+    <button class="fb" id="btn-import" title="Load project file">IMPORT</button>
+    <button class="fb hot" id="btn-bounce" title="Render the song to a .wav">RENDER WAV</button>
+    <input type="file" id="file-import" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<!-- ══════════════ DESK — every panel is its own window ══════════════ -->
+<div class="desk" id="desk">
+
+  <!-- Channel Rack -->
+  <section class="fwin" id="fwin-rack">
+    <div class="fwin-head">
+      <span class="fwin-title">CHANNEL RACK</span>
+      <span class="fwin-sub" id="rack-sub"></span>
+      <div class="fwin-tools">
+        <button class="wb" id="btn-add-channel">+ CHANNEL</button>
+      </div>
+      <div class="fwin-btns"></div>
+    </div>
+    <div class="fwin-body" id="rack-body"></div>
+    <div class="add-menu" id="add-menu" hidden></div>
+  </section>
+
+  <!-- Playlist -->
+  <section class="fwin" id="fwin-playlist">
+    <div class="fwin-head">
+      <span class="fwin-title">PLAYLIST</span>
+      <span class="fwin-sub">drag the ruler to set the cycle · right-click a note to erase · ctrl+wheel to zoom</span>
+      <div class="fwin-tools"></div>
+      <div class="fwin-btns"></div>
+    </div>
+    <div class="fwin-body scroll" id="playlist-wrap">
+      <canvas id="timeline"></canvas>
+    </div>
+  </section>
+
+  <!-- Instrument -->
+  <section class="fwin" id="fwin-inst">
+    <div class="fwin-head">
+      <span class="fwin-title">INSTRUMENT</span>
+      <span class="chip" id="stage-type">DRUMS</span>
+      <span class="fwin-sub" id="stage-name">Drum Kit</span>
+      <div class="fwin-tools">
+        <label class="fld">PRESET <select id="sel-preset"></select></label>
+        <div id="stage-extra"></div>
+        <button class="wb" id="btn-clear-track">CLEAR</button>
+      </div>
+      <div class="fwin-btns"></div>
+    </div>
+    <div class="fwin-body pad" id="page-inst"></div>
+    <div class="fwin-foot"><span class="hint" id="stage-hint"></span></div>
+  </section>
+
+  <!-- Piano Roll -->
+  <section class="fwin" id="fwin-roll" hidden>
+    <div class="fwin-head">
+      <span class="fwin-title">PIANO ROLL</span>
+      <span class="fwin-sub" id="roll-sub"></span>
+      <div class="fwin-tools"></div>
+      <div class="fwin-btns"></div>
+    </div>
+    <div class="fwin-body" id="page-roll"></div>
+  </section>
+
+  <!-- Mixer -->
+  <section class="fwin" id="fwin-mixer">
+    <div class="fwin-head">
+      <span class="fwin-title">MIXER</span>
+      <span class="fwin-sub">click a strip to select that channel</span>
+      <div class="fwin-tools"></div>
+      <div class="fwin-btns"></div>
+    </div>
+    <div class="fwin-body" id="page-mixer"></div>
+  </section>
+
+  <!-- Effects -->
+  <section class="fwin" id="fwin-fx" hidden>
+    <div class="fwin-head">
+      <span class="fwin-title">EFFECTS</span>
+      <span class="fwin-sub" id="fx-sub"></span>
+      <div class="fwin-tools"></div>
+      <div class="fwin-btns"></div>
+    </div>
+    <div class="fwin-body pad" id="page-fx"></div>
+  </section>
+</div>
+
+<!-- ══════════════ TASKBAR ══════════════ -->
+<footer class="taskbar" id="taskbar">
+  <span class="tb-label">WINDOWS</span>
+  <div id="taskbar-wins"></div>
+  <div class="taskbar-right">
+    <button class="wb" id="btn-tile" title="Lay the open windows out in a grid">TILE</button>
+    <button class="wb" id="btn-reset-layout" title="Put every window back where it started">RESET</button>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script src="js/audio.js"></script>
+<script src="js/instruments.js"></script>
+<script src="js/project.js"></script>
+<script src="js/transport.js"></script>
+<script src="js/widgets.js"></script>
+<script src="js/surfaces.js"></script>
+<script src="js/pianoroll.js"></script>
+<script src="js/mixer.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/windows.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
