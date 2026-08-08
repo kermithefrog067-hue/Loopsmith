@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "loopsmith",
+  "compatibility_date": "2026-08-08",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    // The site is served straight from the repo root; .assetsignore says
+    // what to leave out.
+    "directory": "."
+  }
+}

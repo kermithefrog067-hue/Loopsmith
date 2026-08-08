@@ -1,0 +1,16 @@
+# Files under the assets directory that must never be uploaded or served.
+# Wrangler reads this from the root of the assets directory (the repo root).
+
+.git
+.gitattributes
+.gitignore
+.assetsignore
+wrangler.jsonc
+node_modules
+
+# Local launchers; the hosted site has no server to start.
+start.cmd
+start.sh
+
+# Bounced audio and saved songs are the author's work, not part of the app.
+exports
